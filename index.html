@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="ULTRON — assistente pessoal">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>ULTRON // Personal AI</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080808;--panel:#121212;--panel2:#191313;--red:#ef3434;--red2:#8f1717;--muted:#8f8585;--line:#342020;--text:#f5eeee}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at 50% -20%,#401111 0%,#140909 34%,var(--bg) 72%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    button,input{font:inherit}
+    .app{max-width:760px;margin:auto;min-height:100vh;padding:env(safe-area-inset-top) 16px calc(20px + env(safe-area-inset-bottom))}
+    header{display:flex;align-items:center;justify-content:space-between;padding:20px 2px 14px;border-bottom:1px solid var(--line)}
+    .brand{letter-spacing:.22em;font-weight:800;font-size:14px}.brand b{color:var(--red)}
+    .status{font-size:11px;color:#ff7777;letter-spacing:.12em}
+    .hero{text-align:center;padding:34px 0 22px}
+    .core{width:154px;height:154px;margin:0 auto 20px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#3c1111 0,#170909 53%,#090909 70%);border:1px solid #7c2424;box-shadow:0 0 25px #9b171755,inset 0 0 25px #d6292922}
+    .core:before,.core:after{content:"";position:absolute;inset:9px;border-radius:50%;border:1px solid #e83a3a88;animation:spin 12s linear infinite}
+    .core:after{inset:19px;border-style:dashed;border-color:#e83a3a55;animation-direction:reverse;animation-duration:18s}
+    .core span{font-size:35px;font-weight:900;color:#ff5555;text-shadow:0 0 18px #ff2828;letter-spacing:.05em}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    h1{font-size:25px;letter-spacing:.18em;margin:0}.sub{color:var(--muted);font-size:11px;letter-spacing:.18em;margin-top:7px}
+    .panel{background:linear-gradient(145deg,#171313,#0e0c0c);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 10px 30px #0005}
+    .panel-title{font-size:11px;letter-spacing:.16em;color:#e65a5a;margin-bottom:12px}
+    .metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .metric{background:#0b0a0a;border:1px solid #2c1b1b;border-radius:11px;padding:12px}
+    .metric small{display:block;color:var(--muted);font-size:10px;letter-spacing:.12em}.metric strong{display:block;margin-top:5px;font-size:17px}
+    #clock{font-variant-numeric:tabular-nums}
+    .messages{height:190px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px}
+    .msg{max-width:88%;padding:10px 12px;border-radius:12px;line-height:1.4;font-size:14px;white-space:pre-wrap}
+    .bot{align-self:flex-start;background:#211212;border:1px solid #492020}.user{align-self:flex-end;background:#461515;border:1px solid #8b2929}
+    .composer{display:flex;gap:8px;margin-top:12px}
+    input{min-width:0;flex:1;background:#090909;border:1px solid #452222;border-radius:11px;padding:12px;color:var(--text);outline:none}
+    input:focus{border-color:var(--red)}
+    button{border:1px solid #9e2929;background:linear-gradient(135deg,#9d2020,#571010);color:white;border-radius:11px;padding:11px 13px;cursor:pointer}
+    button:active{transform:scale(.98)}button.secondary{background:#171111;border-color:#492525;color:#f0baba}
+    .actions{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+    .actions button{background:#171111;border-color:#4b2525;text-align:left}
+    footer{text-align:center;color:#655858;font-size:10px;letter-spacing:.12em;padding:18px 0}
+    @media(min-width:600px){.metrics{grid-template-columns:repeat(4,1fr)}.hero{padding-top:44px}.core{width:174px;height:174px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header><div class="brand"><b>U</b>LTRON <span style="color:#796767">// CORE</span></div><div class="status" id="systemStatus">● SYSTEM READY</div></header>
+  <section class="hero">
+    <div class="core" aria-label="Núcleo visual do ULTRON"><span>U</span></div>
+    <h1>ULTRON</h1><div class="sub">PERSONAL ASSISTANT · PHASE 01</div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">SYSTEM OVERVIEW</div>
+    <div class="metrics">
+      <div class="metric"><small>LOCAL TIME</small><strong id="clock">--:--:--</strong></div>
+      <div class="metric"><small>DATE</small><strong id="date">--/--/----</strong></div>
+      <div class="metric"><small>INTERFACE</small><strong>ONLINE</strong></div>
+      <div class="metric"><small>AI CONNECTION</small><strong id="aiState">OFFLINE</strong></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">COMMUNICATION CHANNEL</div>
+    <div class="messages" id="messages" aria-live="polite">
+      <div class="msg bot">ULTRON inicializado. Interface da Fase 1 operacional. Ainda não estou conectado a um serviço de IA.</div>
+    </div>
+    <form class="composer" id="chatForm">
+      <input id="messageInput" autocomplete="off" placeholder="Digite um comando..." aria-label="Mensagem">
+      <button type="submit">ENVIAR</button>
+    </form>
+    <div style="display:flex;gap:8px;margin-top:9px">
+      <button class="secondary" id="voiceButton" type="button" style="flex:1">🎙 FALAR</button>
+      <button class="secondary" id="clearButton" type="button">LIMPAR</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">QUICK COMMANDS</div>
+    <div class="actions">
+      <button type="button" data-command="Que horas são?">◷ Consultar horário</button>
+      <button type="button" data-command="Qual é a data de hoje?">▦ Consultar data</button>
+      <button type="button" data-command="Apresente seu status.">◉ Status do sistema</button>
+      <button type="button" data-command="Quais são as próximas etapas do projeto?">⌘ Etapas do projeto</button>
+    </div>
+  </section>
+  <footer>ULTRON // LOCAL INTERFACE · NO AI API CONNECTED</footer>
+</div>
+<script>
+  const $ = s => document.querySelector(s);
+  const messages = $('#messages');
+  function addMessage(text, who='bot'){
+    const el=document.createElement('div'); el.className='msg '+who; el.textContent=text;
+    messages.appendChild(el); messages.scrollTop=messages.scrollHeight;
+  }
+  function updateClock(){
+    const now=new Date();
+    $('#clock').textContent=now.toLocaleTimeString('pt-BR');
+    $('#date').textContent=now.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+  }
+  updateClock(); setInterval(updateClock,1000);
+
+  function respond(text){
+    const t=text.toLocaleLowerCase('pt-BR');
+    if(t.includes('hora')) return 'Agora são '+new Date().toLocaleTimeString('pt-BR')+'.';
+    if(t.includes('data')) return 'Hoje é '+new Date().toLocaleDateString('pt-BR',{dateStyle:'full'})+'.';
+    if(t.includes('status')) return 'Interface operacional. Núcleo visual ativo. Conexão com IA externa: ainda não configurada.';
+    if(t.includes('etapas')||t.includes('projeto')) return 'Próximas etapas: integrar um modelo de IA com segurança, adicionar voz e depois implementar memória e automações autorizadas.';
+    return 'Comando recebido. Nesta primeira fase, estou operando em modo de demonstração. A conexão com a inteligência artificial será adicionada na Fase 2.';
+  }
+  function send(text){
+    const clean=text.trim(); if(!clean) return;
+    addMessage(clean,'user');
+    const answer=respond(clean); addMessage(answer,'bot');
+    $('#messageInput').value='';
+  }
+  $('#chatForm').addEventListener('submit',e=>{e.preventDefault();send($('#messageInput').value);});
+  document.querySelectorAll('[data-command]').forEach(b=>b.addEventListener('click',()=>send(b.dataset.command)));
+  $('#clearButton').addEventListener('click',()=>{messages.replaceChildren();addMessage('Histórico desta sessão limpo. ULTRON operacional.');});
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  $('#voiceButton').addEventListener('click',()=>{
+    if(!SpeechRecognition){addMessage('Reconhecimento de voz não é compatível com este navegador. Tente abrir no Chrome para Android.');return;}
+    const recognition=new SpeechRecognition(); recognition.lang='pt-BR'; recognition.interimResults=false; recognition.maxAlternatives=1;
+    $('#systemStatus').textContent='● LISTENING';
+    recognition.onresult=e=>{const spoken=e.results[0][0].transcript;$('#messageInput').value=spoken;send(spoken);};
+    recognition.onerror=()=>addMessage('Não foi possível acessar o microfone. Verifique a permissão do navegador.');
+    recognition.onend=()=>$('#systemStatus').textContent='● SYSTEM READY';
+    recognition.start();
+  });
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+    window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  }
+</script>
+</body>
+</html>
